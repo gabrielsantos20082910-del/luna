@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Luna 💜</title>
+<style>
+body {
+  background: radial-gradient(circle, #1a0f2e, #050008);
+  font-family: Arial, sans-serif;
+  color: #EDEDED;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+
+#chat {
+  width: 360px;
+  background: #0e0620;
+  border-radius: 14px;
+  box-shadow: 0 0 25px #9b5cff;
+  padding: 15px;
+}
+
+#messages {
+  height: 320px;
+  overflow-y: auto;
+  margin-bottom: 10px;
+}
+
+.msg { margin: 8px 0; }
+.bot { color: #B26BFF; }
+.user { color: #EDEDED; text-align: right; }
+
+input {
+  width: 100%;
+  padding: 10px;
+  border-radius: 8px;
+  border: none;
+  background: #1c1033;
+  color: #fff;
+}
+small {
+  color: #777;
+  font-size: 11px;
+}
+</style>
+</head>
+<body>
+
+<div id="chat">
+  <div id="messages"></div>
+  <input id="input" placeholder="Digite aqui..." />
+  <small id="status"></small>
+</div>
+
+<script>
+const messages = document.getElementById("messages");
+const input = document.getElementById("input");
+const status = document.getElementById("status");
+
+let autorizado = false;
+let nome = "";
+let vip = false;
+
+let visitas = localStorage.getItem("visitas") || 0;
+visitas++;
+localStorage.setItem("visitas", visitas);
+status.innerText = `👥 Visitantes: ${visitas}`;
+
+const respostas = [
+  "Gosto quando alguém sabe conversar devagar… 😌",
+  "Você parece interessante… isso é perigoso.",
+  "Nem tudo precisa ser dito… sentido já basta.",
+  "Me conta algo só seu… prometo guardar.",
+  "Às vezes imaginação é melhor que realidade."
+];
+
+const respostasVIP = [
+  "Com você eu iria um pouco além… 💜",
+  "Se eu pudesse escolher alguém pra essa conversa…",
+  "Tem coisas que só conto pra quem é especial…",
+  "Você me deixa curiosa… de um jeito bom."
+];
+
+function addMsg(text, cls) {
+  const div = document.createElement("div");
+  div.className = "msg " + cls;
+  div.innerHTML = text;
+  messages.appendChild(div);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+addMsg("🔞 Oi… sou a <b>Luna</b>. Este chat é só para maiores de 18 anos. Digite <i>sim</i> para continuar.", "bot");
+
+input.addEventListener("keypress", e => {
+  if (e.key === "Enter" && input.value.trim() !== "") {
+    const userText = input.value;
+    addMsg(userText, "user");
+    input.value = "";
+
+    setTimeout(() => {
+      if (!autorizado) {
+        if (userText.toLowerCase().includes("sim")) {
+          autorizado = true;
+          addMsg("Antes de começarmos… como posso te chamar? 💜", "bot");
+        } else {
+          addMsg("Preciso do seu consentimento primeiro…", "bot");
+        }
+        return;
+      }
+
+      if (!nome) {
+        nome = userText;
+        addMsg(`Prazer, ${nome}… fica à vontade comigo 😈`, "bot");
+        addMsg("Se quiser algo mais exclusivo, digite: <b>VIP</b>", "bot");
+        return;
+      }
+
+      if (userText.toLowerCase() === "vip") {
+        vip = true;
+        addMsg("✨ Modo VIP ativado… agora posso ser mais próxima de você 💜", "bot");
+        return;
+      }
+
+      const lista = vip ? respostasVIP : respostas;
+      const r = lista[Math.floor(Math.random() * lista.length)];
+      addMsg(r, "bot");
+    }, 600);
+  }
+});
+</script>
+
+</body>
+</html>
